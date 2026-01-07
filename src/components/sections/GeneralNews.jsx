@@ -11,7 +11,10 @@ function GeneralNews({ onNewsLoaded }) {
   useEffect(() => {
     setLoading(true);
     setError(null);
-    const baseUrl = import.meta.env.VITE_API_BASE_URL || "";
+
+    // Use environment variable for backend URL
+    const baseUrl = import.meta.env.VITE_API_BASE_URL || "http://localhost:3000";
+
     fetch(`${baseUrl}/api/news/general`)
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}: Failed to fetch news`);
@@ -22,15 +25,12 @@ function GeneralNews({ onNewsLoaded }) {
         return res.json();
       })
       .then((data) => {
-        if (data.success && Array.isArray(data.data)) {
-          setNews(data.data);
-          if (onNewsLoaded) onNewsLoaded();
-        } else if (Array.isArray(data.data)) {
-          setNews(data.data);
+        // backend returns array directly
+        if (Array.isArray(data)) {
+          setNews(data);
           if (onNewsLoaded) onNewsLoaded();
         } else {
-          setNews([]);
-          setError(data.message || "API did not return a news array");
+          setError("API did not return a news array");
         }
       })
       .catch((err) => {
