@@ -25,13 +25,22 @@ function GeneralNews({ onNewsLoaded }) {
         return res.json();
       })
       .then((data) => {
-        // backend returns array directly
+        // Check if data is an array (direct response) or object with data property
+        let newsArray = [];
         if (Array.isArray(data)) {
-          setNews(data);
-          if (onNewsLoaded) onNewsLoaded();
+          newsArray = data;
+        } else if (data && data.data && Array.isArray(data.data)) {
+          newsArray = data.data;
+        } else if (data && data.success === false) {
+          setError(data.message || "Failed to fetch news");
+          newsArray = [];
         } else {
           setError("API did not return a news array");
+          newsArray = [];
         }
+        
+        setNews(newsArray);
+        if (onNewsLoaded) onNewsLoaded();
       })
       .catch((err) => {
         console.error("News fetch error:", err);

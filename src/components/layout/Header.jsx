@@ -1,7 +1,9 @@
 import { useState, useEffect } from "react"
+import { useAuth } from "../../context/AuthContext"
 
 function Header({ onThemeChange }) {
   const [isDark, setIsDark] = useState(false)
+  const { user, logout } = useAuth()
 
   useEffect(() => {
     // Check for saved theme preference or default to system preference
@@ -20,16 +22,33 @@ function Header({ onThemeChange }) {
     if (onThemeChange) onThemeChange(newTheme)
   }
 
+  const handleLogout = () => {
+    logout()
+  }
+
   return (
     <header className="app-header">
       <div className="header-content">
-        <div>
-          <h1>📊 Stock Market Dashboard</h1>
-          <p>Track news, manage your portfolio, and analyze market sentiment</p>
+        <div className="header-brand">
+          <img src="/logo.svg" alt="FinBulletin Logo" className="header-logo" />
+          <div className="brand-text">
+            <h1>FinBulletin</h1>
+            <p>Real-time stock insights & portfolio tracker</p>
+          </div>
         </div>
-        <button className="theme-toggle" onClick={toggleTheme} title="Toggle dark/light mode">
-          {isDark ? "☀️ Light" : "🌙 Dark"}
-        </button>
+        <div className="header-actions">
+          {user && (
+            <div className="user-info">
+              <span className="user-email">{user.email}</span>
+              <button className="logout-button" onClick={handleLogout} title="Logout">
+                Logout
+              </button>
+            </div>
+          )}
+          <button className="theme-toggle" onClick={toggleTheme} title="Toggle dark/light mode">
+            {isDark ? "☀️ Light" : "🌙 Dark"}
+          </button>
+        </div>
       </div>
     </header>
   )

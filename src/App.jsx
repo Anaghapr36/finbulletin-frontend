@@ -1,8 +1,14 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useAuth } from "./context/AuthContext";
 import Header from "./components/layout/Header";
 import Footer from "./components/layout/Footer";
+import Login from "./components/sections/Login";
+import StockUpdates from "./components/sections/StockUpdates";
+import StockMarketFeed from "./components/sections/StockMarketFeed";
+import BuyingDashboard from "./components/sections/BuyingDashboard";
+import SellingDashboard from "./components/sections/SellingDashboard";
 import GeneralNews from "./components/sections/GeneralNews";
 import PortfolioInput from "./components/sections/PortfolioInput";
 import FilteredNews from "./components/sections/FilteredNews";
@@ -10,12 +16,14 @@ import SentimentAnalysis from "./components/sections/SentimentAnalysis";
 import "./App.css";
 
 function App() {
+  const { isAuthenticated, loading } = useAuth();
   const [portfolio, setPortfolio] = useState([]);
   const [filteredNews, setFilteredNews] = useState([]);
   const [loadingNews, setLoadingNews] = useState(false);
   const [errorNews, setErrorNews] = useState(null);
   const [generalNewsLoaded, setGeneralNewsLoaded] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(false);
+  const [dashboardMode, setDashboardMode] = useState("market"); // "market", "updates", "buying", or "selling"
 
   const fetchFilteredNews = async () => {
     if (portfolio.length === 0) {
@@ -95,19 +103,80 @@ function App() {
     }
   }, [portfolio, generalNewsLoaded]);
 
+  if (loading) {
+    return (
+      <div className="app loading-container">
+        <div className="loading-spinner">
+          <div className="spinner"></div>
+          <p>Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <Login />;
+  }
+
   return (
     <div className={`app ${isDarkMode ? "dark-mode" : "light-mode"}`}>
       <Header onThemeChange={setIsDarkMode} />
+      
+      <div className="dashboard-tabs">
+        <button
+          className={`tab-button ${dashboardMode === "market" ? "active" : ""}`}
+          onClick={() => setDashboardMode("market")}
+        >
+          📈 Live Market Feed
+        </button>
+        <button
+          className={`tab-button ${dashboardMode === "updates" ? "active" : ""}`}
+          onClick={() => setDashboardMode("updates")}
+        >
+          📱 Stock Updates
+        </button>
+        <button
+          className={`tab-button ${dashboardMode === "buying" ? "active" : ""}`}
+          onClick={() => setDashboardMode("buying")}
+        >
+          💰 Buy Stocks
+        </button>
+        <button
+          className={`tab-button ${dashboardMode === "selling" ? "active" : ""}`}
+          onClick={() => setDashboardMode("selling")}
+        >
+          💵 Sell Stocks
+        </button>
+      </div>
+
       <main className="app-main">
-        <GeneralNews onNewsLoaded={() => setGeneralNewsLoaded(true)} />
-        <PortfolioInput portfolio={portfolio} setPortfolio={updatePortfolio} />
-        <FilteredNews
-          portfolio={portfolio}
-          news={filteredNews}
-          loading={loadingNews}
-          error={errorNews}
-        />
-        <SentimentAnalysis portfolio={portfolio} />
+        {dashboardMode === "market" && (
+          <StockMarketFeed />
+        )}
+
+        {dashboardMode === "updates" && (
+          <StockUpdates
+            portfolio={portfolio}
+            setPortfolio={updatePortfolio}
+            onNewsLoaded={() => setGeneralNewsLoaded(true)}
+          />
+        )}
+
+        {dashboardMode === "buying" && (
+          <BuyingDashboard
+            portfolio={portfolio}
+            setPortfolio={updatePortfolio}
+            filteredNews={filteredNews}
+            loadingNews={loadingNews}
+            errorNews={errorNews}
+            generalNewsLoaded={generalNewsLoaded}
+            onNewsLoaded={() => setGeneralNewsLoaded(true)}
+          />
+        )}
+
+        {dashboardMode === "selling" && (
+          <SellingDashboard portfolio={portfolio} />
+        )}
       </main>
       <Footer />
     </div>
